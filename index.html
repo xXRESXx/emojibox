@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>EMOJIBOX 2</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; touch-action: none; }
+        body, html { width: 100%; height: 100%; overflow: hidden; background-color: #111; font-family: 'Arial Black', sans-serif; position: fixed; }
+        #game-container, #camera { position: absolute; width: 100%; height: 100%; overflow: hidden; }
+        #world { position: absolute; width: 10000px; height: 10000px; background-image: linear-gradient(to right, #252525 1px, transparent 1px), linear-gradient(to bottom, #252525 1px, transparent 1px); background-size: 50px 50px; transform: translate(0px, 0px); will-change: transform; transition: background 0.5s ease; }
+        #world.night-mode { background-color: #050510; background-image: radial-gradient(white, rgba(255,255,255,.2) 2px, transparent 40px), radial-gradient(white, rgba(255,255,255,.15) 1px, transparent 30px), linear-gradient(to right, #151525 1px, transparent 1px), linear-gradient(to bottom, #151525 1px, transparent 1px); background-size: 550px 550px, 350px 350px, 50px 50px, 50px 50px; background-position: 0 0, 40px 60px, 0 0, 0 0; }
+        #player { position: absolute; width: 40px; height: 40px; font-size: 38px; display: flex; align-items: center; justify-content: center; z-index: 10; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.5)); }
+        .placed-emoji { position: absolute; width: 50px; height: 50px; font-size: 35px; display: flex; align-items: center; justify-content: center; }
+        #top-ui { position: fixed; top: max(15px, env(safe-area-inset-top)); left: 15px; right: 15px; display: flex; justify-content: space-between; align-items: center; z-index: 100; pointer-events: none; }
+        .game-title { color: #00ffcc; font-size: 22px; text-shadow: 0 0 10px rgba(0,255,204,0.6); pointer-events: none; letter-spacing: 1px; }
+        #theme-btn { background: #00ffcc; border: none; color: #111; padding: 8px 16px; border-radius: 20px; font-size: 14px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 15px rgba(0,255,204,0.4); pointer-events: auto; }
+        #theme-btn:active { transform: scale(0.95); }
+        #ui-container { position: fixed; bottom: max(20px, env(safe-area-inset-bottom)); left: 0; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 15px; z-index: 100; pointer-events: none; }
+        #ui { background: rgba(15, 15, 15, 0.95); padding: 10px 20px; border-radius: 30px; display: flex; gap: 14px; border: 3px solid #333; box-shadow: 0 10px 25px rgba(0,0,0,0.7); pointer-events: auto; }
+        .slot { font-size: 28px; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; cursor: pointer; border-radius: 50%; border: 3px solid transparent; transition: all 0.1s ease; }
+        .slot.active { border-color: #00ffcc; background: rgba(0, 255, 204, 0.2); transform: scale(1.1); }
+        .slot.eraser-slot.active { border-color: #ff4444; background: rgba(255, 68, 68, 0.2); }
+        #touch-controls { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 90; }
+        #joystick-zone { position: absolute; bottom: max(30px, env(safe-area-inset-bottom)); left: 30px; width: 120px; height: 120px; background: rgba(255, 255, 255, 0.08); border: 3px solid rgba(255, 255, 255, 0.2); border-radius: 50%; pointer-events: auto; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(2px); }
+        #joystick-stick { width: 52px; height: 52px; background: rgba(255, 255, 255, 0.75); border-radius: 50%; position: absolute; box-shadow: 0 6px 15px rgba(0,0,0,0.6); pointer-events: none; }
+        #action-btn { position: absolute; bottom: max(40px, env(safe-area-inset-bottom)); right: 30px; width: 85px; height: 85px; background: #00ffcc; border: none; border-radius: 50%; color: #111; font-size: 16px; font-weight: bold; box-shadow: 0 8px 20px rgba(0, 255, 204, 0.4); pointer-events: auto; display: flex; align-items: center; justify-content: center; transition: background 0.2s, transform 0.1s, box-shadow 0.2s; letter-spacing: 0.5px; }
+        #action-btn.delete-mode { background: #ff4444; color: white; box-shadow: 0 8px 20px rgba(255, 68, 68, 0.4); }
+        #action-btn:active { transform: scale(0.90); }
+    </style>
+</head>
+<body>
+    <div id="game-container"><div id="camera"><div id="world"><div id="player">🚀</div></div></div></div>
+    <div id="top-ui">
+        <div class="game-title">EMOJIBOX 2</div>
+        <button id="theme-btn">☀️ DAY</button>
+    </div>
+    <div id="touch-controls"><div id="joystick-zone"><div id="joystick-stick"></div></div><button id="action-btn">PLACE</button></div>
+    <div id="ui-container">
+        <div id="ui">
+            <div class="slot active" data-index="0" data-emoji="🏠">🏠</div>
+            <div class="slot" data-index="1" data-emoji="🌲">🌲</div>
+            <div class="slot" data-index="2" data-emoji="🧱">🧱</div>
+            <div class="slot" data-index="3" data-emoji="🌊">🌊</div>
+            <div class="slot" data-index="4" data-emoji="🌸">🌸</div>
+            <div class="slot eraser-slot" data-index="5" data-emoji="🗑️">🗑️</div>
+        </div>
+    </div>
+<script>
+    const world = document.getElementById('world'), player = document.getElementById('player'), slots = document.querySelectorAll('.slot'), actionBtn = document.getElementById('action-btn'), themeBtn = document.getElementById('theme-btn'), joystickZone = document.getElementById('joystick-zone'), joystickStick = document.getElementById('joystick-stick');
+    let playerX = 2500, playerY = 2500, baseSpeed = 8, currentEmoji = '🏠', isEraserMode = false, gridSize = 50;
+    const keys = {}, placedObjects = new Map(); let audioCtx = null;
+    function playPopSound(isDelete = false) {
+        try {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            if (isDelete) {
+                osc.type = 'triangle'; osc.frequency.setValueAtTime(320, audioCtx.currentTime); osc.frequency.exponentialRampToValueAtTime(70, audioCtx.currentTime + 0.12); gain.gain.setValueAtTime(0.3, audioCtx.currentTime); gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.12); osc.start(); osc.stop(audioCtx.currentTime + 0.12);
+            } else {
+                osc.type = 'sine'; osc.frequency.setValueAtTime(450, audioCtx.currentTime); osc.frequency.exponentialRampToValueAtTime(950, audioCtx.currentTime + 0.08); gain.gain.setValueAtTime(0.2, audioCtx.currentTime); gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.08); osc.start(); osc.stop(audioCtx.currentTime + 0.08);
+            }
+        } catch (e) {}
+    }
+    window.addEventListener('keydown', (e) => { keys[e.key.toLowerCase()] = true; if (['1', '2', '3', '4', '5', '6'].includes(e.key)) setActiveSlot(parseInt(e.key) - 1); if (e.key === ' ') { e.preventDefault(); executeAction(); } });
+    window.addEventListener('keyup', (e) => keys[e.key.toLowerCase()] = false);
+    function setActiveSlot(index) {
+        slots.forEach((slot, i) => {
+            if (i === index) {
+                slot.classList.add('active'); currentEmoji = slot.getAttribute('data-emoji');
+                if (currentEmoji === '🗑️') { isEraserMode = true; actionBtn.innerText = "ERASE"; actionBtn.classList.add('delete-mode'); }
+                else { isEraserMode = false; actionBtn.innerText = "PLACE"; actionBtn.classList.remove('delete-mode'); }
+            } else slot.classList.remove('active');
+        });
+    }
+    slots.forEach((slot, index) => slot.addEventListener('pointerdown', (e) => { e.preventDefault(); setActiveSlot(index); }));
+    themeBtn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        if (world.classList.contains('night-mode')) { world.classList.remove('night-mode'); themeBtn.innerText = "☀️ DAY"; player.innerText = "🚀"; }
+        else { world.classList.add('night-mode'); themeBtn.innerText = "🌙 NIGHT"; player.innerText = "🛸"; }
+    });
+    function executeAction() { if (isEraserMode) removeEmoji(); else placeEmoji(); }
+    actionBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); executeAction(); });
+    let joystickVector = { x: 0, y: 0 }, isJoystickActive = false, joystickPointerId = null;
+    joystickZone.addEventListener('pointerdown', (e) => { e.preventDefault(); if (isJoystickActive) return; isJoystickActive = true; joystickPointerId = e.pointerId; joystickZone.setPointerCapture(e.pointerId); handleJoystickMove(e); });
+    joystickZone.addEventListener('pointermove', (e) => { if (isJoystickActive && e.pointerId === joystickPointerId) { e.preventDefault(); handleJoystickMove(e); } });
+    const endJoystickPointer = (e) => { if (isJoystickActive && e.pointerId === joystickPointerId) { isJoystickActive = false; joystickPointerId = null; joystickVector = { x: 0, y: 0 }; joystickStick.style.transform = `translate(0px, 0px)`; } };
+    joystickZone.addEventListener('pointerup', endJoystickPointer); joystickZone.addEventListener('pointercancel', endJoystickPointer);
+    function handleJoystickMove(pointer) {
+        const rect = joystickZone.getBoundingClientRect(), centerX = rect.left + rect.width / 2, centerY = rect.top + rect.height / 2;
+        let deltaX = pointer.clientX - centerX, deltaY = pointer.clientY - centerY; const distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY), maxRadius = rect.width / 2;
+        if (distance > maxRadius) { deltaX = (deltaX / distance) * maxRadius; deltaY = (deltaY / distance) * maxRadius; }
+        joystickStick.style.transform = `translate(${deltaX}px, ${deltaY}px)`; joystickVector.x = deltaX / maxRadius; joystickVector.y = deltaY / maxRadius;
+    }
+    function placeEmoji() {
+        const gridX = Math.floor((playerX + 20) / gridSize) * gridSize, gridY = Math.floor((playerY + 20) / gridSize) * gridSize, coordinateKey = `${gridX},${gridY}`;
+        if (placedObjects.has(coordinateKey)) return;
+        const emojiElement = document.createElement('div'); emojiElement.classList.add('placed-emoji'); emojiElement.style.left = `${gridX}px`; emojiElement.style.top = `${gridY}px`; emojiElement.innerText = currentEmoji;
+        world.appendChild(emojiElement); placedObjects.set(coordinateKey, emojiElement); playPopSound(false);
+    }
+    function removeEmoji() {
+        const gridX = Math.floor((playerX + 20) / gridSize) * gridSize, gridY = Math.floor((playerY + 20) / gridSize) * gridSize, coordinateKey = `${gridX},${gridY}`;
+        if (placedObjects.has(coordinateKey)) { placedObjects.get(coordinateKey).remove(); placedObjects.delete(coordinateKey); playPopSound(true); }
+    }
+    function update() {
+        let moveX = 0, moveY = 0;
+        if (keys['w'] || keys['arrowup']) moveY -= baseSpeed; if (keys['s'] || keys['arrowdown']) moveY += baseSpeed; if (keys['a'] || keys['arrowleft']) moveX -= baseSpeed; if (keys['d'] || keys['arrowright']) moveX += baseSpeed;
+        if (moveX !== 0 && moveY !== 0) { moveX *= 0.7071; moveY *= 0.7071; }
+        if (isJoystickActive) { moveX = joystickVector.x * baseSpeed; moveY = joystickVector.y * baseSpeed; }
+        playerX += moveX; playerY += moveY; player.style.left = `${playerX}px`; player.style.top = `${playerY}px`;
+        const camX = window.innerWidth / 2 - playerX - 20, camY = window.innerHeight / 2 - playerY - 20; world.style.transform = `translate(${camX}px, ${camY}px)`;
+        requestAnimationFrame(update);
+    }
+    player.style.left = `${playerX}px`; player.style.top = `${playerY}px`; window.onload = () => requestAnimationFrame(update);
+</script>
+</body>
+</html>
