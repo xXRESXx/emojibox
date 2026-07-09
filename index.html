@@ -6,38 +6,34 @@
     <meta http-equiv="Expires" content="0">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>EMOJIBOX 2</title>
+    <title>Emoji Fly & Build - Version 2.0</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; touch-action: none; }
-        body, html { width: 100%; height: 100%; overflow: hidden; background-color: #111; font-family: 'Arial Black', sans-serif; position: fixed; }
+        body, html { width: 100%; height: 100%; overflow: hidden; background-color: #1a1a1a; font-family: sans-serif; position: fixed; }
         #game-container, #camera { position: absolute; width: 100%; height: 100%; overflow: hidden; }
-        #world { position: absolute; width: 10000px; height: 10000px; background-image: linear-gradient(to right, #252525 1px, transparent 1px), linear-gradient(to bottom, #252525 1px, transparent 1px); background-size: 50px 50px; transform: translate(0px, 0px); will-change: transform; transition: background 0.5s ease; }
-        #world.night-mode { background-color: #050510; background-image: radial-gradient(white, rgba(255,255,255,.2) 2px, transparent 40px), radial-gradient(white, rgba(255,255,255,.15) 1px, transparent 30px), linear-gradient(to right, #151525 1px, transparent 1px), linear-gradient(to bottom, #151525 1px, transparent 1px); background-size: 550px 550px, 350px 350px, 50px 50px, 50px 50px; background-position: 0 0, 40px 60px, 0 0, 0 0; }
-        #player { position: absolute; width: 40px; height: 40px; font-size: 38px; display: flex; align-items: center; justify-content: center; z-index: 10; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.5)); }
+        #world { position: absolute; width: 10000px; height: 10000px; background-image: linear-gradient(to right, #333 1px, transparent 1px), linear-gradient(to bottom, #333 1px, transparent 1px); background-size: 50px 50px; transform: translate(0px, 0px); will-change: transform; transition: background 0.5s ease; }
+        #world.night-mode { background-color: #0b0b1a; background-image: radial-gradient(white, rgba(255,255,255,.2) 2px, transparent 40px), radial-gradient(white, rgba(255,255,255,.15) 1px, transparent 30px), linear-gradient(to right, #222 1px, transparent 1px), linear-gradient(to bottom, #222 1px, transparent 1px); background-size: 550px 550px, 350px 350px, 50px 50px, 50px 50px; background-position: 0 0, 40px 60px, 0 0, 0 0; }
+        #player { position: absolute; width: 40px; height: 40px; font-size: 35px; display: flex; align-items: center; justify-content: center; z-index: 10; }
         .placed-emoji { position: absolute; width: 50px; height: 50px; font-size: 35px; display: flex; align-items: center; justify-content: center; }
-        #top-ui { position: fixed; top: max(15px, env(safe-area-inset-top)); left: 15px; right: 15px; display: flex; justify-content: space-between; align-items: center; z-index: 100; pointer-events: none; }
-        .game-title { color: #00ffcc; font-size: 22px; text-shadow: 0 0 10px rgba(0,255,204,0.6); pointer-events: none; letter-spacing: 1px; }
-        #theme-btn { background: #00ffcc; border: none; color: #111; padding: 8px 16px; border-radius: 20px; font-size: 14px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 15px rgba(0,255,204,0.4); pointer-events: auto; }
+        #top-ui { position: fixed; top: max(15px, env(safe-area-inset-top)); right: 15px; z-index: 100; pointer-events: auto; }
+        #theme-btn { background: rgba(0, 0, 0, 0.8); border: 2px solid #555; color: white; padding: 10px 15px; border-radius: 20px; font-size: 18px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
         #theme-btn:active { transform: scale(0.95); }
         #ui-container { position: fixed; bottom: max(20px, env(safe-area-inset-bottom)); left: 0; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 15px; z-index: 100; pointer-events: none; }
-        #ui { background: rgba(15, 15, 15, 0.95); padding: 10px 20px; border-radius: 30px; display: flex; gap: 14px; border: 3px solid #333; box-shadow: 0 10px 25px rgba(0,0,0,0.7); pointer-events: auto; }
-        .slot { font-size: 28px; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; cursor: pointer; border-radius: 50%; border: 3px solid transparent; transition: all 0.1s ease; }
-        .slot.active { border-color: #00ffcc; background: rgba(0, 255, 204, 0.2); transform: scale(1.1); }
+        #ui { background: rgba(0, 0, 0, 0.85); padding: 8px 16px; border-radius: 25px; display: flex; gap: 12px; border: 2px solid #555; pointer-events: auto; }
+        .slot { font-size: 28px; width: 45px; height: 45px; display: flex; align-items: center; justify-content: center; cursor: pointer; border-radius: 50%; border: 2px solid transparent; transition: background 0.1s; }
+        .slot.active { border-color: #00ffcc; background: rgba(0, 255, 204, 0.2); }
         .slot.eraser-slot.active { border-color: #ff4444; background: rgba(255, 68, 68, 0.2); }
         #touch-controls { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 90; }
-        #joystick-zone { position: absolute; bottom: max(30px, env(safe-area-inset-bottom)); left: 30px; width: 120px; height: 120px; background: rgba(255, 255, 255, 0.08); border: 3px solid rgba(255, 255, 255, 0.2); border-radius: 50%; pointer-events: auto; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(2px); }
-        #joystick-stick { width: 52px; height: 52px; background: rgba(255, 255, 255, 0.75); border-radius: 50%; position: absolute; box-shadow: 0 6px 15px rgba(0,0,0,0.6); pointer-events: none; }
-        #action-btn { position: absolute; bottom: max(40px, env(safe-area-inset-bottom)); right: 30px; width: 85px; height: 85px; background: #00ffcc; border: none; border-radius: 50%; color: #111; font-size: 16px; font-weight: bold; box-shadow: 0 8px 20px rgba(0, 255, 204, 0.4); pointer-events: auto; display: flex; align-items: center; justify-content: center; transition: background 0.2s, transform 0.1s, box-shadow 0.2s; letter-spacing: 0.5px; }
-        #action-btn.delete-mode { background: #ff4444; color: white; box-shadow: 0 8px 20px rgba(255, 68, 68, 0.4); }
-        #action-btn:active { transform: scale(0.90); }
+        #joystick-zone { position: absolute; bottom: max(30px, env(safe-area-inset-bottom)); left: 30px; width: 120px; height: 120px; background: rgba(255, 255, 255, 0.1); border: 2px solid rgba(255, 255, 255, 0.3); border-radius: 50%; pointer-events: auto; display: flex; align-items: center; justify-content: center; }
+        #joystick-stick { width: 50px; height: 50px; background: rgba(255, 255, 255, 0.7); border-radius: 50%; position: absolute; box-shadow: 0 4px 10px rgba(0,0,0,0.5); pointer-events: none; }
+        #action-btn { position: absolute; bottom: max(40px, env(safe-area-inset-bottom)); right: 30px; width: 80px; height: 80px; background: #00ffcc; border: none; border-radius: 50%; color: #1a1a1a; font-size: 16px; font-weight: bold; box-shadow: 0 6px 15px rgba(0, 255, 204, 0.4); pointer-events: auto; display: flex; align-items: center; justify-content: center; transition: background 0.2s, transform 0.1s; }
+        #action-btn.delete-mode { background: #ff4444; color: white; box-shadow: 0 6px 15px rgba(255, 68, 68, 0.4); }
+        #action-btn:active { transform: scale(0.92); }
     </style>
 </head>
 <body>
     <div id="game-container"><div id="camera"><div id="world"><div id="player">🚀</div></div></div></div>
-    <div id="top-ui">
-        <div class="game-title">EMOJIBOX 2</div>
-        <button id="theme-btn">☀️ DAY</button>
-    </div>
+    <div id="top-ui"><button id="theme-btn">☀️ DAY</button></div>
     <div id="touch-controls"><div id="joystick-zone"><div id="joystick-stick"></div></div><button id="action-btn">PLACE</button></div>
     <div id="ui-container">
         <div id="ui">
@@ -60,9 +56,9 @@
             const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
             osc.connect(gain); gain.connect(audioCtx.destination);
             if (isDelete) {
-                osc.type = 'triangle'; osc.frequency.setValueAtTime(320, audioCtx.currentTime); osc.frequency.exponentialRampToValueAtTime(70, audioCtx.currentTime + 0.12); gain.gain.setValueAtTime(0.3, audioCtx.currentTime); gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.12); osc.start(); osc.stop(audioCtx.currentTime + 0.12);
+                osc.type = 'triangle'; osc.frequency.setValueAtTime(300, audioCtx.currentTime); osc.frequency.exponentialRampToValueAtTime(80, audioCtx.currentTime + 0.15); gain.gain.setValueAtTime(0.3, audioCtx.currentTime); gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.15); osc.start(); osc.stop(audioCtx.currentTime + 0.15);
             } else {
-                osc.type = 'sine'; osc.frequency.setValueAtTime(450, audioCtx.currentTime); osc.frequency.exponentialRampToValueAtTime(950, audioCtx.currentTime + 0.08); gain.gain.setValueAtTime(0.2, audioCtx.currentTime); gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.08); osc.start(); osc.stop(audioCtx.currentTime + 0.08);
+                osc.type = 'sine'; osc.frequency.setValueAtTime(400, audioCtx.currentTime); osc.frequency.exponentialRampToValueAtTime(900, audioCtx.currentTime + 0.1); gain.gain.setValueAtTime(0.2, audioCtx.currentTime); gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.1); osc.start(); osc.stop(audioCtx.currentTime + 0.1);
             }
         } catch (e) {}
     }
